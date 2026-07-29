@@ -9,7 +9,7 @@ metadata:
 spec:
 
   gateways:
-  - Nautilus-gateway
+  - nautilus-gateway
 
   hosts:
   - "*"

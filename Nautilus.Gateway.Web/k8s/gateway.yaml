@@ -1,7 +1,7 @@
 apiVersion: networking.istio.io/v1
 kind: Gateway
 metadata:
-  name: Nautilus-gateway
+  name: nautilus-gateway
   namespace: nautilus
 spec:
   selector:
