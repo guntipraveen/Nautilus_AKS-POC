@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: gateway-v2
-  namespace: Nautilus
+  namespace: nautilus
   labels:
     app: gateway
     version: v2
@@ -25,9 +25,9 @@ spec:
       containers:
       - name: gateway
 
-        image: Nautilus-gateway:latest
+        image: nautilusakspocind.azurecr.io/nautilus-gateway:latest
 
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: Always
 
         ports:
         - containerPort: 8080
