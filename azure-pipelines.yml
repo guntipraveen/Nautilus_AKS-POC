@@ -52,13 +52,13 @@ stages:
       displayName: Restore
       inputs:
         command: restore
-        projects: 'Nautilus.Gateway.Web.sln'
+        projects: 'Nautilus.Gateway.Web.slnx'
 
     - task: DotNetCoreCLI@2
       displayName: Build
       inputs:
         command: build
-        projects: 'Nautilus.Gateway.Web.sln'
+        projects: 'Nautilus.Gateway.Web.slnx'
         arguments: '--configuration Release'
 
     - task: DotNetCoreCLI@2
