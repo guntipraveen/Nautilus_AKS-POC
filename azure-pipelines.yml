@@ -147,6 +147,7 @@ stages:
                 Nautilus.Gateway.Web/k8s/service.yaml
                 Nautilus.Gateway.Web/k8s/destinationrule.yaml
                 Nautilus.Gateway.Web/k8s/virtualservice.yaml
+                Nautilus.Gateway.Web/k8s/gateway.yaml
 
               containers: |
 
