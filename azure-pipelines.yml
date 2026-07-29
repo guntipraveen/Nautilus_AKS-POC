@@ -1,0 +1,191 @@
+﻿trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+- group: aks-poc-vg
+
+stages:
+
+#########################################################
+# BUILD
+#########################################################
+
+- stage: Build
+  displayName: Build Application
+
+  jobs:
+
+  - job: Build
+
+    steps:
+
+    - checkout: self
+
+    - task: UseDotNet@2
+      displayName: Install .NET SDK
+      inputs:
+        packageType: sdk
+        version: '10.x'
+
+    - task: DotNetCoreCLI@2
+      displayName: Restore
+      inputs:
+        command: restore
+        projects: '**/*.sln'
+
+    - task: DotNetCoreCLI@2
+      displayName: Build
+      inputs:
+        command: build
+        projects: '**/*.sln'
+        arguments: '--configuration Release'
+
+    - task: DotNetCoreCLI@2
+      displayName: Publish
+      inputs:
+        command: publish
+        publishWebProjects: false
+        projects: '**/Nautilus.Gateway.Web.csproj'
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+        zipAfterPublish: false
+
+#########################################################
+# DOCKER
+#########################################################
+
+- stage: Docker
+  dependsOn: Build
+
+  jobs:
+
+  - job: Docker
+
+    steps:
+
+    - checkout: self
+
+    - task: Docker@2
+      displayName: Build and Push Image
+
+      inputs:
+        command: buildAndPush
+        repository: $(imageRepository)
+        dockerfile: Nautilus.Gateway.Web/Dockerfile
+        containerRegistry: aks-poc-serviceconnection
+        tags: |
+          $(Build.BuildId)
+          latest
+
+#########################################################
+# DEPLOY
+#########################################################
+
+- stage: Deploy
+
+  dependsOn: Docker
+
+  jobs:
+
+  - deployment: DeployAKS
+
+    displayName: Deploy to AKS
+
+    environment: AKS
+
+    strategy:
+
+      runOnce:
+
+        deploy:
+
+          steps:
+
+          - checkout: self
+
+          - task: KubernetesManifest@1
+            displayName: Deploy Kubernetes Resources
+
+            inputs:
+
+              action: deploy
+
+              connectionType: azureResourceManager
+
+              azureSubscriptionConnection: aks-poc-serviceconnection
+
+              azureResourceGroup: $(aksResourceGroup)
+
+              kubernetesCluster: $(aksCluster)
+
+              namespace: $(namespace)
+
+              manifests: |
+
+                k8s/deployment-v1.yaml
+                k8s/deployment-v2.yaml
+                k8s/service.yaml
+                k8s/destinationrule.yaml
+                k8s/virtualservice.yaml
+
+              containers: |
+
+                $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
+
+#########################################################
+# VERIFY
+#########################################################
+
+- stage: Verify
+
+  dependsOn: Deploy
+
+  jobs:
+
+  - job: VerifyDeployment
+
+    steps:
+
+    - task: Kubernetes@1
+
+      displayName: Verify Pods
+
+      inputs:
+
+        connectionType: Azure Resource Manager
+
+        azureSubscriptionEndpoint: aks-poc-serviceconnection
+
+        azureResourceGroup: $(aksResourceGroup)
+
+        kubernetesCluster: $(aksCluster)
+
+        namespace: $(namespace)
+
+        command: get
+
+        arguments: pods
+
+    - task: Kubernetes@1
+
+      displayName: Verify Services
+
+      inputs:
+
+        connectionType: Azure Resource Manager
+
+        azureSubscriptionEndpoint: aks-poc-serviceconnection
+
+        azureResourceGroup: $(aksResourceGroup)
+
+        kubernetesCluster: $(aksCluster)
+
+        namespace: $(namespace)
+
+        command: get
+
+        arguments: svc
