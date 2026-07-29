@@ -19,12 +19,28 @@ stages:
   displayName: Build Application
 
   jobs:
-
   - job: Build
 
     steps:
 
     - checkout: self
+
+    - script: |
+        echo "Build.SourcesDirectory=$(Build.SourcesDirectory)"
+        pwd
+
+        echo "===== Repository Files ====="
+        find "$(Build.SourcesDirectory)" -type f
+
+        echo "===== Solution Files ====="
+        find "$(Build.SourcesDirectory)" -name "*.sln"
+
+        echo "===== Project Files ====="
+        find "$(Build.SourcesDirectory)" -name "*.csproj"
+
+        echo "===== .NET Info ====="
+        dotnet --info
+      displayName: "Debug Repository"
 
     - task: UseDotNet@2
       displayName: Install .NET SDK
