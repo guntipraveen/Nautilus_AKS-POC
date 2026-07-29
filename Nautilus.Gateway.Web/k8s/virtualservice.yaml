@@ -1,0 +1,29 @@
+apiVersion: networking.istio.io/v1
+
+kind: VirtualService
+
+metadata:
+  name: gateway
+  namespace: Nautilus
+
+spec:
+
+  gateways:
+  - Nautilus-gateway
+
+  hosts:
+  - "*"
+
+  http:
+
+  - route:
+
+    - destination:
+        host: gateway
+        subset: v1
+      weight: 100
+
+    - destination:
+        host: gateway
+        subset: v2
+      weight: 0

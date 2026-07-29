@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+
+*.user
+*.suo
+
+TestResults/
+
+publish/
+
+artifacts/
+
+DockerDesktop/
+
+*.log
