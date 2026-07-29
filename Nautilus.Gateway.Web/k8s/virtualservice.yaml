@@ -21,9 +21,9 @@ spec:
     - destination:
         host: gateway
         subset: v1
-      weight: 50
+      weight: 100
 
     - destination:
         host: gateway
         subset: v2
-      weight: 50
+      weight: 0
