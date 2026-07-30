@@ -1,0 +1,41 @@
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+
+metadata:
+  name: gateway
+  namespace: nautulus
+
+spec:
+  gateways:
+    - Nautilus-gateway
+
+  hosts:
+    - "*"
+
+  http:
+
+    # Pilot Users -> V2
+    - match:
+        - headers:
+            X-User-Group:
+              exact: PilotUsers
+      route:
+        - destination:
+            host: gateway
+            subset: v2
+
+    # Standard Users -> V1
+    - match:
+        - headers:
+            X-User-Group:
+              exact: StandardUsers
+      route:
+        - destination:
+            host: gateway
+            subset: v1
+
+    # Default Route
+    - route:
+        - destination:
+            host: gateway
+            subset: v1

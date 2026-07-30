@@ -3,7 +3,7 @@ kind: Service
 
 metadata:
   name: gateway
-  namespace: nautilus
+  namespace: Nautilus
 
 spec:
 

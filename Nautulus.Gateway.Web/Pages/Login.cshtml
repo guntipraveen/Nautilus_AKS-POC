@@ -1,0 +1,159 @@
+﻿@page
+@model Nautulus.Gateway.Web.Pages.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container-fluid vh-100 d-flex align-items-center justify-content-center"
+     style="background:#F8FAFC;">
+
+    <div class="card shadow-lg border-0"
+         style="width:650px;border-radius:18px;">
+
+        <div class="card-body p-5">
+
+            <div class="text-center mb-4">
+
+                <h1 class="fw-bold mb-2"
+                    style="color:#2563EB;font-size:52px;">
+                    Nautilus Gateway
+                </h1>
+
+                <h4 class="text-secondary">
+                    Kubernetes Canary Deployment Demo
+                </h4>
+
+            </div>
+
+            <hr />
+
+            <div class="mt-4">
+
+                <h5 class="fw-semibold mb-3"
+                    style="color:#334155;">
+                    Welcome
+                </h5>
+
+                <p class="text-muted">
+
+                    Select a user group to login.
+
+                </p>
+
+            </div>
+
+            <div class="mb-4 mt-4">
+
+                <label class="form-label fw-semibold">
+
+                    User Group
+
+                </label>
+
+                <select id="userGroup"
+                        class="form-select form-select-lg">
+
+                    <option value="StandardUsers">
+
+                        Standard Users
+                        (Production - V1)
+
+                    </option>
+
+                    <option value="PilotUsers">
+
+                        Pilot Users
+                        (Canary - V2)
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="d-grid">
+
+                <button class="btn btn-lg"
+                        onclick="login()"
+                        style="background:#2563EB;color:white;">
+
+                    Login
+
+                </button>
+
+            </div>
+
+            <div class="mt-5">
+
+                <div class="row text-center">
+
+                    <div class="col">
+
+                        <small class="text-secondary">
+
+                            ASP.NET Core 10
+
+                        </small>
+
+                    </div>
+
+                    <div class="col">
+
+                        <small class="text-secondary">
+
+                            Kubernetes
+
+                        </small>
+
+                    </div>
+
+                    <div class="col">
+
+                        <small class="text-secondary">
+
+                            Istio
+
+                        </small>
+
+                    </div>
+
+                    <div class="col">
+
+                        <small class="text-secondary">
+
+                            Azure
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        function login() {
+
+            const group =
+                document.getElementById("userGroup").value;
+
+            sessionStorage.setItem(
+                "UserGroup",
+                group);
+
+            window.location.href="/Index";
+
+        }
+
+    </script>
+
+}

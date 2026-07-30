@@ -1,0 +1,156 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* ============================================================
+   Nautilus Gateway Dashboard
+   ============================================================ */
+
+body {
+    background: #F8FAFC;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Dashboard Header */
+
+h2 {
+    letter-spacing: .3px;
+}
+
+.text-secondary {
+    color: #64748B !important;
+}
+
+/* Cards */
+
+.card {
+    border-radius: 14px;
+    border: 1px solid #E5E7EB !important;
+    transition: all .25s ease;
+}
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(0,0,0,.08) !important;
+    }
+
+.card-header {
+    background: white;
+    border-bottom: 1px solid #E5E7EB;
+    font-weight: 600;
+}
+
+/* Tables */
+
+.table th {
+    color: #475569;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.table td {
+    color: #1E293B;
+    vertical-align: middle;
+}
+
+/* Badges */
+
+.badge {
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+/* Buttons */
+
+.btn-primary {
+    background: #2563EB;
+    border-color: #2563EB;
+}
+
+    .btn-primary:hover {
+        background: #1D4ED8;
+        border-color: #1D4ED8;
+    }
+
+.btn-outline-secondary {
+    border-color: #CBD5E1;
+    color: #334155;
+}
+
+    .btn-outline-secondary:hover {
+        background: #F1F5F9;
+        color: #1E293B;
+    }
+
+/* Alert */
+
+.alert {
+    border-radius: 12px;
+    border-left: 5px solid #2563EB !important;
+}
+
+/* Top Summary Cards */
+
+.card-body small {
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    font-size: .75rem;
+    color: #94A3B8;
+}
+
+.card-body h3,
+.card-body h4,
+.card-body h5 {
+    color: #1E293B;
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-weight: 700;
+}
+
+/* Refresh Button */
+
+.btn-primary {
+    padding-left: 35px;
+    padding-right: 35px;
+}
+
+/* Responsive */
+
+@media (max-width:768px) {
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    .card {
+        margin-bottom: 15px;
+    }
+}
