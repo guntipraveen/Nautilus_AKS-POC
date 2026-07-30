@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: gateway-v1
-  namespace: Nautulus
+  namespace: nautilus
   labels:
     app: gateway
     version: v1
