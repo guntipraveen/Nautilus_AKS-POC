@@ -30,25 +30,7 @@ public static class GatewayEndpoints
             var machine =
                 Environment.MachineName;
 
-            logger.LogInformation(
-                """
-                ==============================
-                Incoming Request
-
-                User Group : {UserGroup}
-
-                Version    : {Version}
-
-                Machine    : {Machine}
-
-                Correlation: {Correlation}
-
-                ==============================
-                """,
-                userGroup,
-                version,
-                machine,
-                context.TraceIdentifier);
+            logger.LogInformation(     "Incoming Request | UserGroup: {UserGroup} | Version: {Version} | Machine: {Machine} | Correlation: {Correlation}",     userGroup,     version,     machine,     context.TraceIdentifier);
 
             List<string> features;
 
