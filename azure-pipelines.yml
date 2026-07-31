@@ -1,7 +1,6 @@
 ﻿trigger:
   branches:
     include:
-      - main
       - Argo_Rollouts
 
 pool:
@@ -148,6 +147,7 @@ stages:
                 Nautilus.Gateway.Web/k8s/service-stable.yaml
                 Nautilus.Gateway.Web/k8s/service-canary.yaml
                 Nautilus.Gateway.Web/k8s/virtualservice.yaml
+                Nautilus.Gateway.Web/k8s/podmonitor.yaml
                 Nautilus.Gateway.Web/k8s/analysis-template.yaml
                 Nautilus.Gateway.Web/k8s/rollout.yaml
 
