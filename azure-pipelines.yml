@@ -126,6 +126,11 @@ stages:
           - script: |
               sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/rollout.yaml
             displayName: Replace Image Tag
+          
+          - script: |
+              echo "===== rollout.yaml ====="
+              cat Nautilus.Gateway.Web/k8s/rollout.yaml
+            displayName: Show Rollout YAML
 
           - task: KubernetesManifest@1
             displayName: Deploy Kubernetes Resources
@@ -155,24 +160,35 @@ stages:
                 Nautilus.Gateway.Web/k8s/analysis-template.yaml
                 Nautilus.Gateway.Web/k8s/rollout.yaml
 
-              containers: |
+              # containers: |
 
-                $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
+                # $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
                 
-          - task: Kubernetes@1
-            displayName: Update Rollout Image
-            inputs:
-              connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: aks-poc-serviceconnection
-              azureResourceGroup: $(aksResourceGroup)
-              kubernetesCluster: $(aksCluster)
-              namespace: $(namespace)
-              command: custom
-              arguments: >
-                argo rollouts set image
-                rollout/gateway
-                gateway=$(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
-                -n $(namespace)
+          # - task: Kubernetes@1
+            # displayName: Update Rollout Image
+            # inputs:
+              # connectionType: 'Azure Resource Manager'
+              # azureSubscriptionEndpoint: aks-poc-serviceconnection
+              # azureResourceGroup: $(aksResourceGroup)
+              # kubernetesCluster: $(aksCluster)
+              # namespace: $(namespace)
+              # command: custom
+              # arguments: >
+                # argo rollouts set image
+                # rollout/gateway
+                # gateway=$(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
+                # -n $(namespace)
+                
+          # - task: Kubernetes@1
+            # displayName: Verify Rollout
+            # inputs:
+              # connectionType: Azure Resource Manager
+              # azureSubscriptionEndpoint: aks-poc-serviceconnection
+              # azureResourceGroup: $(aksResourceGroup)
+              # kubernetesCluster: $(aksCluster)
+              # namespace: $(namespace)
+              # command: get
+              # arguments: rollout gateway -o yaml    
 
 #########################################################
 # VERIFY
