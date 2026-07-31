@@ -159,7 +159,7 @@ stages:
             displayName: Update Rollout Image
             inputs:
               connectionType: 'Azure Resource Manager'
-              azureSubscriptionEndpoint: $(azureSubscription)
+              azureSubscriptionEndpoint: aks-poc-serviceconnection
               azureResourceGroup: $(aksResourceGroup)
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
