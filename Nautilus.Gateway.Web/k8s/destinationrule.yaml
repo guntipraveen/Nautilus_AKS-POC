@@ -1,20 +1,7 @@
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
-
 metadata:
   name: gateway
   namespace: nautilus
-
 spec:
-
   host: gateway
-
-  subsets:
-
-  - name: stable
-    labels:
-      app: gateway
-
-  - name: canary
-    labels:
-      app: gateway

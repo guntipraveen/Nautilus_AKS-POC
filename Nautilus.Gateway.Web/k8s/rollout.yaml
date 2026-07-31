@@ -23,7 +23,7 @@ spec:
       containers:
       - name: gateway
 
-        image: nautilusakspocind.azurecr.io/nautilus-gateway:latest
+        image: nautilusakspocind.azurecr.io/nautilus-gateway:v1
 
         imagePullPolicy: IfNotPresent
 
@@ -66,24 +66,35 @@ spec:
 
         # templates:
 
-        # - templateName: success-rate      
+        # - templateName: gateway-success-rate      
       
 
       steps:
+        - setWeight: 10
 
-      - setWeight: 10
+        - pause:
+            duration: 1m
 
-      - pause:
-          duration: 1m
+        - analysis:
+            templates:
+            - templateName: gateway-success-rate
 
-      - setWeight: 25
+        - setWeight: 25
 
-      - pause:
-          duration: 1m
+        - pause:
+            duration: 1m
 
-      - setWeight: 50
+        - analysis:
+            templates:
+            - templateName: gateway-success-rate
 
-      - pause:
-          duration: 2m
+        - setWeight: 50
 
-      - setWeight: 100
+        - pause:
+            duration: 2m
+
+        - analysis:
+            templates:
+            - templateName: gateway-success-rate
+
+        - setWeight: 100
