@@ -62,11 +62,11 @@ spec:
 
             routes:
             - primary
-      analysis:
+      # analysis:
 
-        templates:
+        # templates:
 
-        - templateName: success-rate      
+        # - templateName: success-rate      
       
 
       steps:

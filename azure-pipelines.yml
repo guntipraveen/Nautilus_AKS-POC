@@ -2,6 +2,7 @@
   branches:
     include:
       - main
+      - Argo_Rollouts
 
 pool:
   vmImage: ubuntu-latest
