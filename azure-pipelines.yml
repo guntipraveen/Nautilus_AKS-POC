@@ -142,12 +142,13 @@ stages:
 
               manifests: |
 
-                Nautilus.Gateway.Web/k8s/deployment-v1.yaml
-                Nautilus.Gateway.Web/k8s/deployment-v2.yaml
-                Nautilus.Gateway.Web/k8s/service.yaml
-                Nautilus.Gateway.Web/k8s/destinationrule.yaml
-                Nautilus.Gateway.Web/k8s/virtualservice.yaml
                 Nautilus.Gateway.Web/k8s/gateway.yaml
+                Nautilus.Gateway.Web/k8s/destinationrule.yaml
+                Nautilus.Gateway.Web/k8s/service-stable.yaml
+                Nautilus.Gateway.Web/k8s/service-canary.yaml
+                Nautilus.Gateway.Web/k8s/virtualservice.yaml
+                Nautilus.Gateway.Web/k8s/analysis-template.yaml
+                Nautilus.Gateway.Web/k8s/rollout.yaml
 
               containers: |
 

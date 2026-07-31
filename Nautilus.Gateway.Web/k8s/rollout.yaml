@@ -1,0 +1,89 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+
+metadata:
+  name: gateway
+  namespace: nautilus
+
+spec:
+  replicas: 2
+
+  revisionHistoryLimit: 5
+
+  selector:
+    matchLabels:
+      app: gateway
+
+  template:
+    metadata:
+      labels:
+        app: gateway
+
+    spec:
+      containers:
+      - name: gateway
+
+        image: nautilusakspocind.azurecr.io/nautilus-gateway:latest
+
+        imagePullPolicy: IfNotPresent
+
+        ports:
+        - containerPort: 8080
+
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 10
+
+  strategy:
+
+    canary:
+
+      stableService: gateway-stable
+
+      canaryService: gateway-canary
+
+      trafficRouting:
+
+        istio:
+
+          virtualService:
+
+            name: gateway
+
+            routes:
+            - primary
+      analysis:
+
+        templates:
+
+        - templateName: success-rate      
+      
+
+      steps:
+
+      - setWeight: 10
+
+      - pause:
+          duration: 1m
+
+      - setWeight: 25
+
+      - pause:
+          duration: 1m
+
+      - setWeight: 50
+
+      - pause:
+          duration: 2m
+
+      - setWeight: 100

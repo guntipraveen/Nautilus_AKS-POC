@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+
+metadata:
+  name: success-rate
+  namespace: nautilus
+
+spec:
+
+  metrics:
+
+  - name: success-rate
+
+    interval: 1m
+
+    count: 3
+
+    successCondition: result[0] >= 99
+
+    provider:
+
+      prometheus:
+
+        address: http://prometheus-operated.monitoring.svc.cluster.local
+
+        query: |
+          sum(
+            rate(
+              istio_requests_total{
+                destination_service=~"gateway.*",
+                response_code!~"5.."
+              }[1m]
+            )
+          )
