@@ -45,56 +45,37 @@ spec:
           periodSeconds: 10
 
   strategy:
+  canary:
+    stableService: gateway-stable
+    canaryService: gateway-canary
 
-    canary:
-
-      stableService: gateway-stable
-
-      canaryService: gateway-canary
-
-      trafficRouting:
-
-        istio:
-
-          virtualService:
-
-            name: gateway
-
-            routes:
+    trafficRouting:
+      istio:
+        virtualService:
+          name: gateway
+          routes:
             - primary
-      # analysis:
 
-        # templates:
-
-        # - templateName: gateway-success-rate      
-      
-
-      steps:
-        - setWeight: 10
-
-        - pause:
-            duration: 1m
-
-        - analysis:
-            templates:
+    steps:
+      - setWeight: 10
+      - pause:
+          duration: 1m
+      - analysis:
+          templates:
             - templateName: gateway-success-rate
 
-        - setWeight: 25
-
-        - pause:
-            duration: 1m
-
-        - analysis:
-            templates:
+      - setWeight: 25
+      - pause:
+          duration: 1m
+      - analysis:
+          templates:
             - templateName: gateway-success-rate
 
-        - setWeight: 50
-
-        - pause:
-            duration: 2m
-
-        - analysis:
-            templates:
+      - setWeight: 50
+      - pause:
+          duration: 2m
+      - analysis:
+          templates:
             - templateName: gateway-success-rate
 
-        - setWeight: 100
+      - setWeight: 100
