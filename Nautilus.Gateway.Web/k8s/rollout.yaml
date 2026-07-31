@@ -23,7 +23,7 @@ spec:
       containers:
       - name: gateway
 
-        image: nautilusakspocind.azurecr.io/nautilus-gateway:latest
+        image: nautilusakspocind.azurecr.io/gateway:$(Build.BuildId)
 
         imagePullPolicy: IfNotPresent
 

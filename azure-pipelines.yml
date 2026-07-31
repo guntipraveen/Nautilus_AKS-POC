@@ -154,6 +154,21 @@ stages:
               containers: |
 
                 $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
+                
+          - task: Kubernetes@1
+            displayName: Update Rollout Image
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureSubscription)
+              azureResourceGroup: $(aksResourceGroup)
+              kubernetesCluster: $(aksCluster)
+              namespace: $(namespace)
+              command: custom
+              arguments: >
+                argo rollouts set image
+                rollout/gateway
+                gateway=$(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
+                -n $(namespace)
 
 #########################################################
 # VERIFY
