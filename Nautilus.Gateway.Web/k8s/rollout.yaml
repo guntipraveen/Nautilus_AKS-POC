@@ -1,49 +1,99 @@
-strategy:
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 
-  canary:
+metadata:
+  name: gateway
+  namespace: nautilus
 
-    stableService: gateway-stable
+spec:
 
-    canaryService: gateway-canary
+  replicas: 2
 
-    trafficRouting:
+  revisionHistoryLimit: 5
 
-      istio:
+  selector:
+    matchLabels:
+      app: gateway
 
-        virtualService:
+  template:
 
-          name: gateway
+    metadata:
 
-          routes:
-          - pilot-users
+      labels:
+        app: gateway
 
-    steps:
+    spec:
 
-    - setWeight: 10
+      containers:
 
-    - pause:
-        duration: 1m
+      - name: gateway
 
-    - analysis:
-        templates:
-        - templateName: gateway-success-rate
+        image: nautilusakspocind.azurecr.io/nautilus-gateway:#{Build.BuildId}#
 
-    - setWeight: 25
+        imagePullPolicy: IfNotPresent
 
-    - pause:
-        duration: 1m
+        ports:
+        - containerPort: 8080
 
-    - analysis:
-        templates:
-        - templateName: gateway-success-rate
+        env:
+        - name: APPLICATION_VERSION
+          value: "V2"
 
-    - setWeight: 50
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
 
-    - pause:
-        duration: 2m
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 10
 
-    - analysis:
-        templates:
-        - templateName: gateway-success-rate
+  strategy:
 
-    - setWeight: 100
+    canary:
+
+      stableService: gateway-stable
+
+      canaryService: gateway-canary
+
+      trafficRouting:
+
+        istio:
+
+          virtualService:
+
+            name: gateway
+
+            routes:
+
+            - pilot-users
+
+      steps:
+
+      #################################################################
+      # STEP-1
+      #################################################################
+
+      - pause:
+          duration: 30s
+
+      #################################################################
+      # STEP-2
+      #################################################################
+
+      - analysis:
+
+          templates:
+
+          - templateName: gateway-success-rate
+
+      #################################################################
+      # STEP-3
+      #################################################################
+
+      - pause: {}

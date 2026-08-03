@@ -5,10 +5,18 @@ metadata:
   name: gateway-canary
   namespace: nautilus
 
+  labels:
+    app: gateway
+
 spec:
+
   selector:
     app: gateway
 
   ports:
-  - port: 80
-    targetPort: 8080
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+
+  type: ClusterIP

@@ -4,11 +4,16 @@ kind: Service
 metadata:
   name: gateway-stable
   namespace: nautilus
+  labels:
+    app: gateway
 
 spec:
   selector:
     app: gateway
 
   ports:
-  - port: 80
-    targetPort: 8080
+    - name: http
+      port: 80
+      targetPort: 8080
+
+  type: ClusterIP

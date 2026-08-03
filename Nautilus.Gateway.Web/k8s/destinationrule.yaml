@@ -1,7 +1,26 @@
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
+
 metadata:
   name: gateway
   namespace: nautilus
+
 spec:
   host: gateway
+
+  trafficPolicy:
+
+    loadBalancer:
+      simple: ROUND_ROBIN
+
+  subsets:
+
+  - name: stable
+
+    labels:
+      app: gateway
+
+  - name: canary
+
+    labels:
+      app: gateway
