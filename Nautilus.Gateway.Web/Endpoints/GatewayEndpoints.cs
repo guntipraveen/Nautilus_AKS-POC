@@ -23,9 +23,9 @@ public static class GatewayEndpoints
                 .FirstOrDefault()
                 ?? "StandardUsers";
 
-            var version =
-                Environment.GetEnvironmentVariable("APPLICATION_VERSION")
-                ?? "LOCAL";
+            var version = userGroup.Equals("PilotUsers", StringComparison.OrdinalIgnoreCase)
+				? "V2"
+				: "V1";
 
             var machine =
                 Environment.MachineName;
