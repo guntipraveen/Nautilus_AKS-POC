@@ -7,22 +7,58 @@ metadata:
 
 spec:
 
-  gateways:
-  - nautilus-gateway
-
   hosts:
   - "*"
 
+  gateways:
+  - nautilus-gateway
+
   http:
 
-  - name: primary
+  #
+  # Standard Users always use Stable
+  #
+  - name: standard-users
+
+    match:
+    - headers:
+        X-User-Group:
+          exact: StandardUsers
 
     route:
-
     - destination:
         host: gateway-stable
       weight: 100
 
+
+  #
+  # Pilot Users participate in Canary
+  #
+  - name: pilot-users
+
+    match:
+    - headers:
+        X-User-Group:
+          exact: PilotUsers
+
+    route:
+    - destination:
+        host: gateway-stable
+          # Argo updates this
+      weight: 100
+
     - destination:
         host: gateway-canary
+          # Argo updates this
       weight: 0
+
+
+  #
+  # Default Route
+  #
+  - name: default
+
+    route:
+    - destination:
+        host: gateway-stable
+      weight: 100
