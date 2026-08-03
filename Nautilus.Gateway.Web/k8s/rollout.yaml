@@ -28,7 +28,8 @@ spec:
 
       - name: gateway
 
-        image: nautilusakspocind.azurecr.io/nautilus-gateway:#{Build.BuildId}#
+        # image: nautilusakspocind.azurecr.io/nautilus-gateway:#{Build.BuildId}#
+        image: nautilusakspocind.azurecr.io/nautilus-gateway:IMAGE_TAG
 
         imagePullPolicy: IfNotPresent
 
