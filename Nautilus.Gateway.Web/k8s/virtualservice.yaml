@@ -1,17 +1,15 @@
 apiVersion: networking.istio.io/v1
 kind: VirtualService
-
 metadata:
   name: gateway
   namespace: nautilus
 
 spec:
+  hosts:
+    - "*"
 
   gateways:
     - nautilus-gateway
-
-  hosts:
-    - "*"
 
   http:
 
@@ -21,58 +19,33 @@ spec:
   ##################################################################
 
   - name: pilot-users
-
     match:
-
     - headers:
         X-User-Group:
           exact: PilotUsers
-      name: pilot-users
-      route:
-      - destination:
-          host: gateway-stable
-      weight: 100
 
     route:
     - destination:
-        host: gateway-canary  
+        host: gateway-stable
+      weight: 100
+
+    - destination:
+        host: gateway-canary
       weight: 0
 
-  ##################################################################
-  # Route-2
-  # Standard Users
-  ##################################################################
-
   - name: standard-users
-
     match:
-
     - headers:
         X-User-Group:
           exact: StandardUsers
 
     route:
-
     - destination:
-
         host: gateway-stable
-
-        
-
       weight: 100
 
-  ##################################################################
-  # Default
-  ##################################################################
-
   - name: default-users
-
     route:
-
     - destination:
-
         host: gateway-stable
-
-        
-
       weight: 100
