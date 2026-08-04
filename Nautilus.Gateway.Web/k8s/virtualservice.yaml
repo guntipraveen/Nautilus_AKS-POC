@@ -27,15 +27,16 @@ spec:
     - headers:
         X-User-Group:
           exact: PilotUsers
+      name: pilot-users
+      route:
+      - destination:
+          host: gateway-stable
+      weight: 100
 
     route:
-
     - destination:
-
-        host: gateway-canary
-
-        
-      weight: 100
+        host: gateway-canary  
+      weight: 0
 
   ##################################################################
   # Route-2
