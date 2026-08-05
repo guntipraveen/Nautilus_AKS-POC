@@ -1,26 +1,21 @@
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
-
 metadata:
   name: gateway
   namespace: nautilus
-
 spec:
   host: gateway
-
   trafficPolicy:
-
     loadBalancer:
       simple: ROUND_ROBIN
-
-  subsets:
-
-  - name: stable
-
-    labels:
-      app: gateway
-
-  - name: canary
-
-    labels:
-      app: gateway
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 1000
+        maxRequestsPerConnection: 100
+    outlierDetection:
+      consecutive5xxErrors: 3
+      interval: 10s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 50
