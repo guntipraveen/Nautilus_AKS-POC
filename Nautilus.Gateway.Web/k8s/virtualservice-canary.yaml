@@ -9,9 +9,6 @@ spec:
   gateways:
   - nautilus-gateway
   http:
-  #################################################################
-  # Pilot Users
-  #################################################################
   - name: pilot-users
     match:
     - headers:
@@ -19,13 +16,15 @@ spec:
           exact: PilotUsers
     route:
     - destination:
-        host: gateway-canary
+        host: gateway-stable
         port:
           number: 80
       weight: 100
-  #################################################################
-  # Standard Users
-  #################################################################
+    - destination:
+        host: gateway-canary
+        port:
+          number: 80
+      weight: 0
   - name: standard-users
     match:
     - headers:
@@ -37,9 +36,6 @@ spec:
         port:
           number: 80
       weight: 100
-  #################################################################
-  # Default Users
-  #################################################################
   - name: default-users
     route:
     - destination:

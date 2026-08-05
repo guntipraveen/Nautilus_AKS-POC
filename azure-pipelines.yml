@@ -81,42 +81,73 @@ stages:
               kubernetesCluster: $(aksCluster)
               namespace: $(namespace)
               manifests: |
+                # Nautilus.Gateway.Web/k8s/gateway.yaml
+                # Nautilus.Gateway.Web/k8s/service-stable.yaml
+                # Nautilus.Gateway.Web/k8s/service-canary.yaml
                 Nautilus.Gateway.Web/k8s/gateway.yaml
+                Nautilus.Gateway.Web/k8s/destinationrule.yaml
                 Nautilus.Gateway.Web/k8s/service-stable.yaml
                 Nautilus.Gateway.Web/k8s/service-canary.yaml
-                Nautilus.Gateway.Web/k8s/destinationrule.yaml
+                Nautilus.Gateway.Web/k8s/virtualservice-canary.yaml
+                Nautilus.Gateway.Web/k8s/podmonitor.yaml
                 Nautilus.Gateway.Web/k8s/analysis-template.yaml
                 Nautilus.Gateway.Web/k8s/rollout.yaml
 #############################################################
 # Apply Canary Routing
 #############################################################
-- stage: CanaryRouting
-  dependsOn: Deploy
-  jobs:
-  - job: CanaryRouting
-    steps:
-    - checkout: self
-    - task: AzureCLI@2
-      inputs:
-        azureSubscription: aks-poc-serviceconnection
-        scriptType: bash
-        scriptLocation: inlineScript
-        inlineScript: |
-          az aks get-credentials \
-            --resource-group $(aksResourceGroup) \
-            --name $(aksCluster) \
-            --overwrite-existing
-          kubectl apply \
-          -f Nautilus.Gateway.Web/k8s/virtualservice-canary.yaml \
+# - stage: CanaryRouting
+  # dependsOn: Deploy
+  # jobs:
+  # - job: CanaryRouting
+    # steps:
+    # - checkout: self
+    # - task: AzureCLI@2
+      # inputs:
+        # azureSubscription: aks-poc-serviceconnection
+        # scriptType: bash
+        # scriptLocation: inlineScript
+        # inlineScript: |
+          # az aks get-credentials \
+            # --resource-group $(aksResourceGroup) \
+            # --name $(aksCluster) \
+            # --overwrite-existing
+          # kubectl apply \
+          # -f Nautilus.Gateway.Web/k8s/virtualservice-canary.yaml \
           -n $(namespace)
 #############################################################
 # Promote
 #############################################################
-- stage: Promote
-  dependsOn: CanaryRouting
+# - stage: Promote
+  # dependsOn: Deploy
+  # jobs:
+  # - deployment: Promote
+    # environment: PilotValidation
+    # strategy:
+      # runOnce:
+        # deploy:
+          # steps:
+          # - task: AzureCLI@2
+            # inputs:
+              # azureSubscription: aks-poc-serviceconnection
+              # scriptType: bash
+              # scriptLocation: inlineScript
+              # inlineScript: |
+                # az aks get-credentials \
+                  # --resource-group $(aksResourceGroup) \
+                  # --name $(aksCluster) \
+                  # --overwrite-existing
+                # curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                # chmod +x kubectl-argo-rollouts-linux-amd64
+                # sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                # kubectl argo rollouts promote gateway -n $(namespace)
+                # kubectl argo rollouts get rollout gateway -n $(namespace)
+- stage: Promote20
+  dependsOn: Deploy
+
   jobs:
-  - deployment: Promote
-    environment: PilotValidation
+  - deployment: Promote20
+    environment: PilotApproval20
+
     strategy:
       runOnce:
         deploy:
@@ -131,37 +162,152 @@ stages:
                   --resource-group $(aksResourceGroup) \
                   --name $(aksCluster) \
                   --overwrite-existing
-                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
-                chmod +x kubectl-argo-rollouts-linux-amd64
-                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+
                 kubectl argo rollouts promote gateway -n $(namespace)
+- stage: Promote50
+  dependsOn: Promote20
+
+  jobs:
+  - deployment: Promote50
+    environment: PilotApproval50
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: aks-poc-serviceconnection
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group $(aksResourceGroup) \
+                  --name $(aksCluster) \
+                  --overwrite-existing
+
+                kubectl argo rollouts promote gateway -n $(namespace)
+- stage: Promote75
+  dependsOn: Promote50
+
+
+  jobs:
+  - deployment: Promote75
+    environment: PilotApproval75
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: aks-poc-serviceconnection
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group $(aksResourceGroup) \
+                  --name $(aksCluster) \
+                  --overwrite-existing
+
+                kubectl argo rollouts promote gateway -n $(namespace)
+                
+- stage: Promote100
+  dependsOn: Promote75
+
+  jobs:
+  - deployment: Promote100
+    environment: PilotApproval100
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: aks-poc-serviceconnection
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group $(aksResourceGroup) \
+                  --name $(aksCluster) \
+                  --overwrite-existing
+
+                kubectl argo rollouts promote gateway -n $(namespace)                
+                
+
 #############################################################
 # Production Routing
 #############################################################
+# - stage: ProductionRouting
+  # dependsOn: Promote100
+  # condition: succeeded()
+  # jobs:
+  # - job: Production
+    # steps:
+    # - task: AzureCLI@2
+      # inputs:
+        # azureSubscription: aks-poc-serviceconnection
+        # scriptType: bash
+        # scriptLocation: inlineScript
+        # inlineScript: |
+          # az aks get-credentials \
+            # --resource-group $(aksResourceGroup) \
+            # --name $(aksCluster) \
+            # --overwrite-existing
+          # kubectl apply \
+          # -f Nautilus.Gateway.Web/k8s/virtualservice-production.yaml
 - stage: ProductionRouting
-  dependsOn: Promote
+  displayName: Switch Standard Users to V2
+  dependsOn: Promote100
   condition: succeeded()
+
   jobs:
   - job: Production
+
     steps:
+
     - task: AzureCLI@2
+      displayName: Switch Production Routing
+
       inputs:
         azureSubscription: aks-poc-serviceconnection
         scriptType: bash
         scriptLocation: inlineScript
         inlineScript: |
+
           az aks get-credentials \
             --resource-group $(aksResourceGroup) \
             --name $(aksCluster) \
             --overwrite-existing
+
+          echo "Waiting for Rollout to become Healthy..."
+
+          while true
+          do
+            STATUS=$(kubectl argo rollouts get rollout gateway -n $(namespace) | grep "Status:" | awk '{print $2}')
+
+            if [ "$STATUS" = "Healthy" ]; then
+              break
+            fi
+
+            echo "Current Status: $STATUS"
+            sleep 10
+          done
+
+          echo "Applying Production VirtualService..."
+
           kubectl apply \
-          -f Nautilus.Gateway.Web/k8s/virtualservice-production.yaml \
-          -n $(namespace)
+            -f Nautilus.Gateway.Web/k8s/virtualservice-production.yaml \
+            -n $(namespace)
+
+          echo "Production routing switched successfully."
 #############################################################
 # Rollback
 #############################################################
 - stage: Rollback
-  dependsOn: Promote
+  dependsOn: Promote100
   condition: failed()
   jobs:
   - job: Rollback
@@ -203,12 +349,34 @@ stages:
         namespace: $(namespace)
         command: get
         arguments: pods
-    - task: Kubernetes@1
+    # - task: Kubernetes@1
+      # inputs:
+        # connectionType: Azure Resource Manager
+        # azureSubscriptionEndpoint: aks-poc-serviceconnection
+        # azureResourceGroup: $(aksResourceGroup)
+        # kubernetesCluster: $(aksCluster)
+        # namespace: $(namespace)
+        # command: get
+        # arguments: rollout gateway
+    - task: AzureCLI@2
       inputs:
-        connectionType: Azure Resource Manager
-        azureSubscriptionEndpoint: aks-poc-serviceconnection
-        azureResourceGroup: $(aksResourceGroup)
-        kubernetesCluster: $(aksCluster)
-        namespace: $(namespace)
-        command: get
-        arguments: rollout gateway
+        azureSubscription: aks-poc-serviceconnection
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          az aks get-credentials \
+          --resource-group $(aksResourceGroup) \
+          --name $(aksCluster) \
+          --overwrite-existing
+          echo "===== Rollout ====="
+          kubectl argo rollouts get rollout gateway -n $(namespace)
+          echo "===== Analysis ====="
+          kubectl get analysisrun -n $(namespace)
+          echo "===== Pods ====="
+          kubectl get pods -n $(namespace) -o wide
+          echo "===== Services ====="
+          kubectl get svc -n $(namespace)
+          echo "===== VirtualService ====="
+          kubectl get virtualservice gateway -n $(namespace) -o yaml
+          echo "===== DestinationRule ====="
+          kubectl get destinationrule gateway -n $(namespace) -o yaml
