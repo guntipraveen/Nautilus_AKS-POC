@@ -2,65 +2,48 @@
   branches:
     include:
       - Argo_Rollouts
-
 pool:
   vmImage: ubuntu-latest
-
 variables:
 - group: aks-poc-vg
-
 stages:
-
 #########################################################
 # BUILD
 #########################################################
-
 - stage: Build
   displayName: Build Application
-
   jobs:
   - job: Build
-
     steps:
-
     - checkout: self
-
     - script: |
         echo "Build.SourcesDirectory=$(Build.SourcesDirectory)"
         pwd
-
         echo "===== Repository Files ====="
         find "$(Build.SourcesDirectory)" -type f
-
         echo "===== Solution Files ====="
         find "$(Build.SourcesDirectory)" -name "*.sln"
-
         echo "===== Project Files ====="
         find "$(Build.SourcesDirectory)" -name "*.csproj"
-
         echo "===== .NET Info ====="
         dotnet --info
       displayName: "Debug Repository"
-
     - task: UseDotNet@2
       displayName: Install .NET SDK
       inputs:
         packageType: sdk
         version: '10.x'
-
     - task: DotNetCoreCLI@2
       displayName: Restore
       inputs:
         command: restore
         projects: 'Nautilus.Gateway.Web.slnx'
-
     - task: DotNetCoreCLI@2
       displayName: Build
       inputs:
         command: build
         projects: 'Nautilus.Gateway.Web.slnx'
         arguments: '--configuration Release'
-
     - task: DotNetCoreCLI@2
       displayName: Publish
       inputs:
@@ -69,22 +52,15 @@ stages:
         projects: 'Nautilus.Gateway.Web/Nautilus.Gateway.Web.csproj'
         arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
         zipAfterPublish: false
-
 #########################################################
 # DOCKER
 #########################################################
-
 - stage: Docker
   dependsOn: Build
-
   jobs:
-
   - job: Docker
-
     steps:
-
     - checkout: self
-
     - task: Docker@2
       displayName: Build and Push Image
       inputs:
@@ -96,31 +72,19 @@ stages:
         tags: |
           $(Build.BuildId)
           latest
-
 #########################################################
 # DEPLOY
 #########################################################
-
 - stage: Deploy
-
   dependsOn: Docker
-
   jobs:
-
   - deployment: DeployAKS
-
     displayName: Deploy to AKS
-
     environment: AKS
-
     strategy:
-
       runOnce:
-
         deploy:
-
           steps:
-
           - checkout: self
           
           - script: |
@@ -131,26 +95,16 @@ stages:
               echo "===== rollout.yaml ====="
               cat Nautilus.Gateway.Web/k8s/rollout.yaml
             displayName: Show Rollout YAML
-
           - task: KubernetesManifest@1
             displayName: Deploy Kubernetes Resources
-
             inputs:
-
               action: deploy
-
               connectionType: azureResourceManager
-
               azureSubscriptionConnection: aks-poc-serviceconnection
-
               azureResourceGroup: $(aksResourceGroup)
-
               kubernetesCluster: $(aksCluster)
-
               namespace: $(namespace)
-
               manifests: |
-
                 Nautilus.Gateway.Web/k8s/gateway.yaml
                 Nautilus.Gateway.Web/k8s/destinationrule.yaml
                 Nautilus.Gateway.Web/k8s/service-stable.yaml
@@ -159,9 +113,16 @@ stages:
                 Nautilus.Gateway.Web/k8s/podmonitor.yaml
                 Nautilus.Gateway.Web/k8s/analysis-template.yaml
                 Nautilus.Gateway.Web/k8s/rollout.yaml
-
+                
+          - task: Kubernetes@1
+            displayName: Promote Rollout
+            inputs:
+              command: custom
+              arguments: >
+                argo rollouts promote gateway
+                -n nautilus     
+                
               # containers: |
-
                 # $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
                 
           # - task: Kubernetes@1
@@ -188,58 +149,57 @@ stages:
               # kubernetesCluster: $(aksCluster)
               # namespace: $(namespace)
               # command: get
-              # arguments: rollout gateway -o yaml    
-
+              # arguments: rollout gateway -o yaml
+#########################################################
+# Promote
+#########################################################
+- stage: Promote
+  dependsOn: Deploy
+  jobs:
+  - job: Wait
+    steps:
+    - task: PowerShell@2
+      inputs:
+        filePath: scripts/wait-rollout.ps1
+    - task: Kubernetes@1
+      inputs:
+        command: custom
+        arguments: >
+          argo rollouts promote gateway
+          -n nautilus                    
+- stage: UpdateRouting
+  dependsOn: Promote
+  jobs:
+  - job: Routing
+    steps:
+    - task: PowerShell@2
+      inputs:
+        filePath: scripts/update-routing.ps1
 #########################################################
 # VERIFY
 #########################################################
-
 - stage: Verify
-
   dependsOn: Deploy
-
   jobs:
-
   - job: VerifyDeployment
-
     steps:
-
     - task: Kubernetes@1
-
       displayName: Verify Pods
-
       inputs:
-
         connectionType: Azure Resource Manager
-
         azureSubscriptionEndpoint: aks-poc-serviceconnection
-
         azureResourceGroup: $(aksResourceGroup)
-
         kubernetesCluster: $(aksCluster)
-
         namespace: $(namespace)
-
         command: get
-
         arguments: pods
-
     - task: Kubernetes@1
-
       displayName: Verify Services
-
       inputs:
-
         connectionType: Azure Resource Manager
-
         azureSubscriptionEndpoint: aks-poc-serviceconnection
-
         azureResourceGroup: $(aksResourceGroup)
-
         kubernetesCluster: $(aksCluster)
-
         namespace: $(namespace)
-
         command: get
-
         arguments: svc
