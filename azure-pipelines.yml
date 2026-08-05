@@ -114,13 +114,22 @@ stages:
                 Nautilus.Gateway.Web/k8s/analysis-template.yaml
                 Nautilus.Gateway.Web/k8s/rollout.yaml
                 
-          - task: Kubernetes@1
-            displayName: Promote Rollout
-            inputs:
-              command: custom
-              arguments: >
-                argo rollouts promote gateway
-                -n nautilus     
+          # - task: AzureCLI@2
+            # displayName: Promote Rollout
+            # inputs:
+              # azureSubscription: aks-poc-serviceconnection
+              # scriptType: bash
+              # scriptLocation: inlineScript
+              # inlineScript: |
+                # echo "Getting AKS credentials..."
+                # az aks get-credentials --resource-group $(aksResourceGroup) --name $(aksCluster) --overwrite-existing
+                # echo "Installing Argo Rollouts plugin..."
+                # curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                # chmod +x kubectl-argo-rollouts-linux-amd64
+                # sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                # kubectl argo rollouts version
+                # echo "Promoting rollout..."
+                # kubectl argo rollouts promote gateway -n $(namespace)     
                 
               # containers: |
                 # $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
@@ -153,33 +162,108 @@ stages:
 #########################################################
 # Promote
 #########################################################
+# - stage: Promote
+  # dependsOn: Deploy
+  # jobs:
+  # - job: Wait
+    # steps:
+    # - task: PowerShell@2
+      # inputs:
+        # filePath: scripts/wait-rollout.ps1
+    # - task: Kubernetes@1
+      # inputs:
+        # command: custom
+        # arguments: >
+          # argo rollouts promote gateway
+          # -n nautilus                    
 - stage: Promote
+  displayName: "Pilot Validation & Promote"
   dependsOn: Deploy
+  condition: succeeded()
+
   jobs:
-  - job: Wait
-    steps:
-    - task: PowerShell@2
-      inputs:
-        filePath: scripts/wait-rollout.ps1
-    - task: Kubernetes@1
-      inputs:
-        command: custom
-        arguments: >
-          argo rollouts promote gateway
-          -n nautilus                    
+
+  - deployment: PromoteRollout
+    displayName: Promote Argo Rollout
+    environment: PilotValidation
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+
+          - checkout: self
+
+          - task: AzureCLI@2
+            displayName: Promote Argo Rollout
+            inputs:
+              azureSubscription: aks-poc-serviceconnection
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az aks get-credentials \
+                  --resource-group $(aksResourceGroup) \
+                  --name $(aksCluster) \
+                  --overwrite-existing
+
+                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                chmod +x kubectl-argo-rollouts-linux-amd64
+                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+
+                kubectl argo rollouts promote gateway -n $(namespace)
+#########################################################
+# update-routing
+#########################################################
 - stage: UpdateRouting
+  displayName: Switch Standard Users to V2
   dependsOn: Promote
+  condition: succeeded()
+
   jobs:
-  - job: Routing
+  - job: UpdateVirtualService
+
     steps:
-    - task: PowerShell@2
+
+    - checkout: self
+
+    - task: AzureCLI@2
+      displayName: Patch VirtualService
+
       inputs:
-        filePath: scripts/update-routing.ps1
+        azureSubscription: aks-poc-serviceconnection
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+
+          az aks get-credentials \
+            --resource-group $(aksResourceGroup) \
+            --name $(aksCluster) \
+            --overwrite-existing
+
+          kubectl patch virtualservice gateway \
+            -n $(namespace) \
+            --type=json \
+            -p='[
+              {
+                "op":"replace",
+                "path":"/spec/http/0/route/0/destination/subset",
+                "value":"v2"
+              }
+            ]'
+# - stage: UpdateRouting
+  # dependsOn: Promote
+  # jobs:
+  # - job: Routing
+    # steps:
+    # - task: PowerShell@2
+      # inputs:
+        # filePath: scripts/update-routing.ps1
 #########################################################
 # VERIFY
 #########################################################
+
 - stage: Verify
-  dependsOn: Deploy
+  dependsOn: UpdateRouting
   jobs:
   - job: VerifyDeployment
     steps:
