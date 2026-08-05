@@ -62,30 +62,26 @@ spec:
       # # STEP-3
       
       # - pause: {}
-    strategy:
-      canary:
+  strategy:
+    canary:
+      stableService: gateway-stable
+      canaryService: gateway-canary
 
-        stableService: gateway-stable
-        canaryService: gateway-canary
-
-        trafficRouting:
-          istio:
-            virtualService:
+      trafficRouting:
+        istio:
+          virtualService:
             name: gateway
             routes:
             - pilot-users
 
-        steps:
+      steps:
+      - setWeight: 0
+      - pause:
+          duration: 2m
 
-        - setWeight: 0
+      - analysis:
+          templates:
+          - templateName: gateway-success-rate
 
-        - pause:
-            duration: 2m
-
-        - analysis:
-            templates:
-            - templateName: gateway-success-rate
-
-        - setWeight: 100
-
-        - pause: {}
+      - setWeight: 100
+      - pause: {}
