@@ -162,7 +162,11 @@ stages:
                   --resource-group $(aksResourceGroup) \
                   --name $(aksCluster) \
                   --overwrite-existing
-
+                echo "Installing Argo Rollouts plugin..."
+                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                chmod +x kubectl-argo-rollouts-linux-amd64
+                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                kubectl argo rollouts version
                 kubectl argo rollouts promote gateway -n $(namespace)
 - stage: Promote50
   dependsOn: Promote20
@@ -185,7 +189,11 @@ stages:
                   --resource-group $(aksResourceGroup) \
                   --name $(aksCluster) \
                   --overwrite-existing
-
+                echo "Installing Argo Rollouts plugin..."
+                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                chmod +x kubectl-argo-rollouts-linux-amd64
+                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                kubectl argo rollouts version
                 kubectl argo rollouts promote gateway -n $(namespace)
 - stage: Promote75
   dependsOn: Promote50
@@ -209,7 +217,11 @@ stages:
                   --resource-group $(aksResourceGroup) \
                   --name $(aksCluster) \
                   --overwrite-existing
-
+                echo "Installing Argo Rollouts plugin..."
+                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                chmod +x kubectl-argo-rollouts-linux-amd64
+                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                kubectl argo rollouts version
                 kubectl argo rollouts promote gateway -n $(namespace)
                 
 - stage: Promote100
@@ -233,7 +245,11 @@ stages:
                   --resource-group $(aksResourceGroup) \
                   --name $(aksCluster) \
                   --overwrite-existing
-
+                echo "Installing Argo Rollouts plugin..."
+                curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+                chmod +x kubectl-argo-rollouts-linux-amd64
+                sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+                kubectl argo rollouts version
                 kubectl argo rollouts promote gateway -n $(namespace)                
                 
 
