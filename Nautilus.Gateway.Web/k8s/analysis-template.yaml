@@ -11,10 +11,11 @@ spec:
     count: 5
     failureLimit: 1
 
+    successCondition: result[0] >= 95
+
     provider:
       prometheus:
         address: http://prometheus-server.monitoring.svc.cluster.local
-
         query: |
           (
             sum(
@@ -35,8 +36,5 @@ spec:
                 )
               ),
               1
-            )   
-         ) * 100
-
-    successCondition: |
-      isNaN(result[0]) || result[0] >= 95
+            )
+          ) * 100
