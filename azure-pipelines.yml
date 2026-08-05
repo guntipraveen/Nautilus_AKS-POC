@@ -113,7 +113,7 @@ stages:
             # --overwrite-existing
           # kubectl apply \
           # -f Nautilus.Gateway.Web/k8s/virtualservice-canary.yaml \
-          -n $(namespace)
+          # -n $(namespace)
 #############################################################
 # Promote
 #############################################################
