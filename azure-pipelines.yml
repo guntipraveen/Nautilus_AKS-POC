@@ -274,63 +274,45 @@ stages:
             # --overwrite-existing
           # kubectl apply \
           # -f Nautilus.Gateway.Web/k8s/virtualservice-production.yaml
-
-# - stage: ProductionRouting
-  # displayName: Switch Standard Users to V2
-  # dependsOn: Promote100
-  # condition: succeeded()
-
-  # jobs:
-  # - job: Production
-
-    # steps:
-
-    # - task: AzureCLI@2
-      # displayName: Switch Production Routing
-
-      # inputs:
-        # azureSubscription: aks-poc-serviceconnection
-        # scriptType: bash
-        # scriptLocation: inlineScript
-        # inlineScript: |
-
-          # az aks get-credentials \
-            # --resource-group $(aksResourceGroup) \
-            # --name $(aksCluster) \
-            # --overwrite-existing
-
-          # echo "Installing Argo Rollouts plugin..."
-
-          # curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
-
-          # chmod +x kubectl-argo-rollouts-linux-amd64
-
-          # sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
-
-          # kubectl argo rollouts version
-
-          # echo "Waiting for Rollout to become Healthy..."
-
-          # while true
-          # do
-              # STATUS=$(kubectl get rollout gateway \
-              # -n $(namespace) \
-              # -o jsonpath='{.status.phase}')
-
-              # echo "Current Status: $STATUS"
-
-              # if [ "$STATUS" = "Healthy" ]; then
-                  # break
-              # fi
-
-              # if [ "$STATUS" = "Degraded" ]; then
-                  # echo "Rollout failed"
-                  # exit 1
-              # fi
-
-              # sleep 10
-          # done
-
+- stage: ProductionRouting
+  displayName: Switch Standard Users to V2
+  dependsOn: Promote100
+  condition: succeeded()
+  jobs:
+  - job: Production
+    steps:
+    - task: AzureCLI@2
+      displayName: Switch Production Routing
+      inputs:
+        azureSubscription: aks-poc-serviceconnection
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          az aks get-credentials \
+            --resource-group $(aksResourceGroup) \
+            --name $(aksCluster) \
+            --overwrite-existing
+          echo "Installing Argo Rollouts plugin..."
+          curl -LO https://github.com/argoproj/argo-rollouts/releases/latest/download/kubectl-argo-rollouts-linux-amd64
+          chmod +x kubectl-argo-rollouts-linux-amd64
+          sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
+          kubectl argo rollouts version
+          echo "Waiting for Rollout to become Healthy..."
+          while true
+          do
+              STATUS=$(kubectl get rollout gateway \
+              -n $(namespace) \
+              -o jsonpath='{.status.phase}')
+              echo "Current Status: $STATUS"
+              if [ "$STATUS" = "Healthy" ]; then
+                  break
+              fi
+              if [ "$STATUS" = "Degraded" ]; then
+                  echo "Rollout failed"
+                  exit 1
+              fi
+              sleep 10
+          done
           # kubectl apply \
             # -f Nautilus.Gateway.Web/k8s/virtualservice-production.yaml \
             # -n $(namespace)
@@ -338,7 +320,11 @@ stages:
 # Rollback
 #############################################################
 - stage: Rollback
-  dependsOn: Promote100
+  dependsOn: 
+    - Promote20
+    - Promote50
+    - Promote75
+    - Promote100
   condition: failed()
   jobs:
   - job: Rollback
@@ -365,7 +351,9 @@ stages:
 # Verify
 #############################################################
 - stage: Verify
-  dependsOn: Rollback
+  dependsOn: 
+    - ProductionRouting
+    - Rollback
   condition: always()
   jobs:
   - job: Verify
