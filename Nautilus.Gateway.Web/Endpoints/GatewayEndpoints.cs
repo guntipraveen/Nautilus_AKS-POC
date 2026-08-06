@@ -23,10 +23,10 @@ public static class GatewayEndpoints
                 .FirstOrDefault()
                 ?? "StandardUsers";
 
-            var version = userGroup.Equals("PilotUsers", StringComparison.OrdinalIgnoreCase)
-				? "V2"
-				: "V1";
-
+            //var version = userGroup.Equals("PilotUsers", StringComparison.OrdinalIgnoreCase)
+			//	? "V2"
+			//	: "V1";
+			var version = Environment.GetEnvironmentVariable("APPLICATION_VERSION") ?? "Unknown";
             var machine =
                 Environment.MachineName;
 
