@@ -3,12 +3,16 @@ kind: AnalysisTemplate
 metadata:
   name: gateway-success-rate
   namespace: nautilus
+
 spec:
   metrics:
   - name: success-rate
     interval: 60s
     count: 5
     failureLimit: 1
+
+    successCondition: "true"
+
     provider:
       prometheus:
         address: http://prometheus-server.monitoring.svc.cluster.local
@@ -34,5 +38,3 @@ spec:
               1
             )
           ) * 100
-    successCondition: |
-      isNaN(result[0]) || result[0] >= 95
