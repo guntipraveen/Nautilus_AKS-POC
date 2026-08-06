@@ -365,9 +365,7 @@ stages:
 # Verify
 #############################################################
 - stage: Verify
-  dependsOn:
-  - ProductionRouting
-  - Rollback
+  dependsOn: Rollback
   condition: always()
   jobs:
   - job: Verify
