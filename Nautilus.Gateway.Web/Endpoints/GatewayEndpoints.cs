@@ -34,7 +34,21 @@ public static class GatewayEndpoints
 
             List<string> features;
 
-            if (version.Equals("V2", StringComparison.OrdinalIgnoreCase))
+            if (version.Equals("V3", StringComparison.OrdinalIgnoreCase))
+            {
+                features = new()
+                {
+                    "Worker Information",
+                    "Worker Search",
+                    "Worker Details",
+                    "Job Information",
+                    "Job Search",
+                    "Job Dashboard"
+					"Vessel Dashboard"
+					"Vessel Search"
+                };
+            }
+			else if (version.Equals("V2", StringComparison.OrdinalIgnoreCase))
             {
                 features = new()
                 {
