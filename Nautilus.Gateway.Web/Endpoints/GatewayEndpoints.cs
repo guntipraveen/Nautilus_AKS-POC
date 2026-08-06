@@ -43,8 +43,8 @@ public static class GatewayEndpoints
                     "Worker Details",
                     "Job Information",
                     "Job Search",
-                    "Job Dashboard"
-					"Vessel Dashboard"
+                    "Job Dashboard",
+					"Vessel Dashboard",
 					"Vessel Search"
                 };
             }
