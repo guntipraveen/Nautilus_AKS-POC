@@ -115,7 +115,6 @@ stages:
                 Nautilus.Gateway.Web/k8s/destinationrule.yaml
                 Nautilus.Gateway.Web/k8s/virtualservice.yaml
                 Nautilus.Gateway.Web/k8s/gateway.yaml
-                Nautilus.Gateway.Web/k8s/prometheusrule.yaml
                 # Nautilus.Gateway.Web/k8s/gateway.yaml
                 # Nautilus.Gateway.Web/k8s/destinationrule.yaml
                 # Nautilus.Gateway.Web/k8s/service-stable.yaml
@@ -146,7 +145,7 @@ stages:
                 # $(acrName).azurecr.io/$(imageRepository):$(Build.BuildId)
                 
           # - task: Kubernetes@1
-            # displayName: Update Rollout Image
+            # displayName: Update Deployment Images
             # inputs:
               # connectionType: 'Azure Resource Manager'
               # azureSubscriptionEndpoint: aks-poc-serviceconnection
@@ -161,7 +160,7 @@ stages:
                 # -n $(namespace)
                 
           # - task: Kubernetes@1
-            # displayName: Verify Rollout
+            # displayName: Verify Deployment
             # inputs:
               # connectionType: Azure Resource Manager
               # azureSubscriptionEndpoint: aks-poc-serviceconnection
@@ -194,8 +193,8 @@ stages:
 
   jobs:
 
-  - deployment: PromoteRollout
-    displayName: Promote Argo Rollout
+  - deployment: PromoteCandidate
+    displayName: Promote Candidate Version
     environment: PilotValidation
 
     strategy:
@@ -206,7 +205,7 @@ stages:
           - checkout: self
 
           - task: AzureCLI@2
-            displayName: Promote Argo Rollout
+            displayName: Promote Candidate Version
             inputs:
               azureSubscription: aks-poc-serviceconnection
               scriptType: bash
@@ -222,9 +221,9 @@ stages:
                 # sudo mv kubectl-argo-rollouts-linux-amd64 /usr/local/bin/kubectl-argo-rollouts
 
                 # kubectl argo rollouts promote gateway -n $(namespace)
-                chmod +x promote.sh
+                chmod +x Nautilus.Gateway.Web/k8s/promote.sh
 
-                MODE=all ./promote.sh
+                MODE=all Nautilus.Gateway.Web/k8s/promote.sh
 #########################################################
 # update-routing
 #########################################################
@@ -329,6 +328,6 @@ stages:
             --name $(aksCluster) \
             --overwrite-existing
 
-          chmod +x rollback.sh
+          chmod +x Nautilus.Gateway.Web/k8s/rollback.sh
 
-          ./rollback.sh
+          Nautilus.Gateway.Web/k8s/rollback.sh
