@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nautilus
+  labels:
+    # AKS managed Istio uses a REVISION label, not istio-injection=enabled.
+    # This matches their live cluster (get_pods showed asm-1-29). The namespace
+    # already exists and is labelled correctly, so they normally do NOT need to
+    # re-apply this — included only for completeness.
+    istio.io/rev: asm-1-29

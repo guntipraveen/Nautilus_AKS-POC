@@ -141,17 +141,25 @@
 
     <script>
 
-        function login() {
+        // function login() {
 
-            const group =
-                document.getElementById("userGroup").value;
+        //     const group =
+        //         document.getElementById("userGroup").value;
 
-            sessionStorage.setItem(
-                "UserGroup",
-                group);
+        //     sessionStorage.setItem(
+        //         "UserGroup",
+        //         group);
 
-            window.location.href="/Index";
+        //     window.location.href="/Index";
 
+        // }
+         function login() {
+            const group = document.getElementById("userGroup").value;
+            document.cookie = "X-User-Group=" + group + "; path=/; SameSite=Lax";
+
+            sessionStorage.setItem("UserGroup", group);
+
+            window.location.href = "/Index";
         }
 
     </script>

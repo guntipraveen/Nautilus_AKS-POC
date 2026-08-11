@@ -1,51 +1,51 @@
-apiVersion: networking.istio.io/v1
+apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
   name: gateway
   namespace: nautilus
-
 spec:
-  hosts:
-    - "*"
-
   gateways:
     - nautilus-gateway
-
+  hosts:
+    - "*"
   http:
+    # -------------------------------------------------------------------------
+    # COOKIE-BASED routing (not header). A browser sends cookies automatically
+    # on EVERY request, including the full-page navigation to /Index. That is
+    # why cookies fix the bug that X-User-Group-as-a-header could not: a custom
+    # header is never attached to a window.location navigation, but a cookie is.
+    #
+    # Istio has no dedicated cookie matcher, so we regex-match the raw "cookie"
+    # request header. RE2 full-match semantics apply, hence the leading/trailing
+    # .*  . PilotUsers and StandardUsers are not substrings of each other, so
+    # these two patterns never cross-match.
+    # -------------------------------------------------------------------------
 
-  ##################################################################
-  # Route-1
-  # Pilot Users
-  ##################################################################
+    # -------- Pilot ring -> V2 --------
+    - name: pilot-users
+      match:
+        - headers:
+            cookie:
+              regex: ".*X-User-Group=PilotUsers.*"
+      route:
+        - destination:
+            host: gateway-canary        # version=v2
+          weight: 100
 
-  - name: pilot-users
-    match:
-    - headers:
-        X-User-Group:
-          exact: PilotUsers
+    # -------- Standard ring -> V1 --------
+    - name: standard-users
+      match:
+        - headers:
+            cookie:
+              regex: ".*X-User-Group=StandardUsers.*"
+      route:
+        - destination:
+            host: gateway-stable        # version=v1
+          weight: 100
 
-    route:
-    - destination:
-        host: gateway-stable
-      weight: 100
-
-    - destination:
-        host: gateway-canary
-      weight: 0
-
-  - name: standard-users
-    match:
-    - headers:
-        X-User-Group:
-          exact: StandardUsers
-
-    route:
-    - destination:
-        host: gateway-stable
-      weight: 100
-
-  - name: default-users
-    route:
-    - destination:
-        host: gateway-stable
-      weight: 100
+    # -------- Default (no cookie yet, e.g. the /Login page itself) -> V1 ------
+    - name: default-users
+      route:
+        - destination:
+            host: gateway-stable        # version=v1
+          weight: 100

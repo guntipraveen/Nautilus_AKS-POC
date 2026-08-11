@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gateway-v2-health
+  namespace: nautilus
+  labels:
+    # match whatever label your Prometheus/AlertManager stack selects rules on
+    release: prometheus
+spec:
+  groups:
+    - name: gateway-rings
+      rules:
+        - alert: GatewayV2SuccessRateLow
+          # Success rate of the V2 (pilot) ring over 5m. Fires when < 95%.
+          expr: |
+            (
+              sum(rate(istio_requests_total{destination_service=~"gateway-canary.*", response_code!~"5.."}[5m]))
+              /
+              sum(rate(istio_requests_total{destination_service=~"gateway-canary.*"}[5m]))
+            ) * 100 < 95
+          for: 1m
+          labels:
+            severity: critical
+            action: rollback-pilot
+          annotations:
+            summary: "V2 (pilot) success rate below 95% — auto-rollback pilot users to V1"
+            runbook: "AlertManager webhook should invoke rollback.sh (see README)."

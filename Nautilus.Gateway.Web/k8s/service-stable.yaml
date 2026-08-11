@@ -1,19 +1,20 @@
 apiVersion: v1
 kind: Service
-
 metadata:
   name: gateway-stable
   namespace: nautilus
   labels:
     app: gateway
-
 spec:
+  type: ClusterIP
+  # CRITICAL difference from the canary setup: this selector pins to version=v1
+  # ONLY. In their current cluster both services select just app=gateway, which
+  # would send traffic to BOTH versions. For rings, each service must map to
+  # exactly one version.
   selector:
     app: gateway
-
+    version: v1
   ports:
     - name: http
       port: 80
       targetPort: 8080
-
-  type: ClusterIP
