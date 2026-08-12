@@ -20,7 +20,8 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: nautilusakspocind.azurecr.io/nautilus-gateway:v2
+          # image: nautilusakspocind.azurecr.io/nautilus-gateway:v2
+          image: nautilusakspocind.azurecr.io/nautilus-gateway:#{IMAGE_TAG}#
           ports:
             - containerPort: 8080
           env:

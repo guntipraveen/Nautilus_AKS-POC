@@ -70,8 +70,9 @@ stages:
         dockerfile: Nautilus.Gateway.Web/Dockerfile
         buildContext: Nautilus.Gateway.Web
         tags: |
-          $(Build.BuildId)
+          $(IMAGE_TAG)
           latest
+      
 #########################################################
 # DEPLOY
 #########################################################
@@ -94,6 +95,13 @@ stages:
               sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v1.yaml
               sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v2.yaml
             displayName: Replace Image Tag
+          - script: |
+              echo "===== deployment-v1.yaml ====="
+              cat Nautilus.Gateway.Web/k8s/deployment-v1.yaml
+
+              echo "===== deployment-v2.yaml ====="
+              cat Nautilus.Gateway.Web/k8s/deployment-v2.yaml
+            displayName: Verify Image Tags 
           # - script: |
               # echo "===== rollout.yaml ====="
               # cat Nautilus.Gateway.Web/k8s/rollout.yaml
