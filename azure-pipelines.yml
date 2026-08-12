@@ -92,13 +92,12 @@ stages:
               # sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/rollout.yaml
             # displayName: Replace Image Tag
           - script: |
-              sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v1.yaml
-              sed -i "s|IMAGE_TAG|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v2.yaml
+              sed -i "s|#{IMAGE_TAG}#|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v1.yaml
+              sed -i "s|#{IMAGE_TAG}#|$(Build.BuildId)|g" Nautilus.Gateway.Web/k8s/deployment-v2.yaml
             displayName: Replace Image Tag
           - script: |
               echo "===== deployment-v1.yaml ====="
               cat Nautilus.Gateway.Web/k8s/deployment-v1.yaml
-
               echo "===== deployment-v2.yaml ====="
               cat Nautilus.Gateway.Web/k8s/deployment-v2.yaml
             displayName: Verify Image Tags 
