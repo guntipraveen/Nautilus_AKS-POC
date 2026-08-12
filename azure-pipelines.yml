@@ -215,7 +215,7 @@ stages:
       displayName: Connect AKS
 
       inputs:
-        azureSubscription: $(azureSubscription)
+        azureSubscription: aks-poc-serviceconnection
         scriptType: bash
         scriptLocation: inlineScript
 
