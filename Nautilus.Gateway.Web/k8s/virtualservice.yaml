@@ -22,30 +22,29 @@ spec:
     # -------------------------------------------------------------------------
 
     # -------- Pilot ring -> V2 --------
+    
     - name: pilot-users
       match:
-        - headers:
-            cookie:
-              regex: ".*X-User-Group=PilotUsers.*"
+      - headers:
+          cookie:
+            regex: .*X-User-Group=PilotUsers.*
       route:
-        - destination:
-            host: gateway-canary        # version=v2
-          weight: 100
+      - destination:
+          host: gateway-canary
+        weight: 100
 
-    # -------- Standard ring -> V1 --------
     - name: standard-users
       match:
-        - headers:
-            cookie:
-              regex: ".*X-User-Group=StandardUsers.*"
+      - headers:
+          cookie:
+            regex: .*X-User-Group=StandardUsers.*
       route:
-        - destination:
-            host: gateway-stable        # version=v1
-          weight: 100
+      - destination:
+          host: gateway-stable
+        weight: 100
 
-    # -------- Default (no cookie yet, e.g. the /Login page itself) -> V1 ------
     - name: default-users
       route:
-        - destination:
-            host: gateway-stable        # version=v1
-          weight: 100
+      - destination:
+          host: gateway-stable
+        weight: 100
