@@ -197,10 +197,54 @@ stages:
         # command: custom
         # arguments: >
           # argo rollouts promote gateway
-          # -n nautilus                    
+          # -n nautilus       
+
+- stage: ValidateCanary
+  displayName: Validate Canary
+  dependsOn: Deploy
+
+  jobs:
+  - job: Validate
+
+    pool:
+      vmImage: ubuntu-latest
+
+    steps:
+
+    - task: AzureCLI@2
+      displayName: Connect AKS
+
+      inputs:
+        azureSubscription: $(azureSubscription)
+        scriptType: bash
+        scriptLocation: inlineScript
+
+        inlineScript: |
+
+          az aks get-credentials \
+            --resource-group $(aksResourceGroup) \
+            --name $(aksCluster) \
+            --overwrite-existing
+
+    - bash: |
+
+        STATUS=$(curl -s \
+          -o /dev/null \
+          -w "%{http_code}" \
+          http://http://nautilus-poc.southindia.cloudapp.azure.com/health)
+
+        echo "Health Status = $STATUS"
+
+        if [ "$STATUS" != "200" ]; then
+            echo "Health Check Failed"
+            exit 1
+        fi
+
+      displayName: Validate Health Endpoint
+      
 - stage: Promote
   displayName: "Pilot Validation & Promote"
-  dependsOn: Deploy
+  dependsOn: ValidateCanary
   condition: succeeded()
 
   jobs:
@@ -318,7 +362,7 @@ stages:
 
 - stage: Rollback
   dependsOn: Promote
-  condition: failed()
+  condition: failed('ValidateCanary')
 
   jobs:
   - job: Rollback

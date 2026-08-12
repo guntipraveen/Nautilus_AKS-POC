@@ -89,7 +89,30 @@ public static class GatewayEndpoints
                 });
 
         });
+		
+		app.MapGet("/health", () =>
+		{
+			var version = Environment.GetEnvironmentVariable("APPLICATION_VERSION") ?? "Unknown";
+
+			// Simulate a failed deployment for rollback testing
+			if (version.Equals("V2", StringComparison.OrdinalIgnoreCase))
+			{
+				return Results.Problem(
+					title: "Rollback Test",
+					detail: "Simulated V2 failure",
+					statusCode: StatusCodes.Status500InternalServerError);
+			}
+
+			return Results.Ok(new
+			{
+				Status = "Healthy",
+				Version = version,
+				Time = DateTime.UtcNow
+			});
+		});
 
         return app;
+		
+		
     }
 }
