@@ -4,8 +4,13 @@
       - Argo_Rollouts
 pool:
   vmImage: ubuntu-latest
+  
 variables:
 - group: aks-poc-vg
+
+- name: IMAGE_TAG
+  value: $(Build.BuildId)
+  
 stages:
 #########################################################
 # BUILD
